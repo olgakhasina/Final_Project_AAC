@@ -7,12 +7,51 @@
       "items": [
         { "id": "yes", "en": "Yes", "he": "כן", "ru": "Да" },
         { "id": "no", "en": "No", "he": "לא", "ru": "Нет" },
+        {"id": "hello", "en": "Hello", "he": "שלום", "ru": "Привет"},
+        {"id": "goodbye", "en": "Goodbye", "he": "להתראות", "ru": "До свидания"},
         { "id": "please", "en": "Please", "he": "בבקשה", "ru": "Пожалуйста" },
         { "id": "thanks", "en": "Thank you", "he": "תודה", "ru": "Спасибо" },
         { "id": "i_want", "en": "I want", "he": "אני רוצה", "ru": "Я хочу" },
         { "id": "i_need", "en": "I need", "he": "אני צריך", "ru": "Мне нужно" },
         { "id": "help", "en": "Help me", "he": "עזרה", "ru": "Помогите" },
-        { "id": "stop", "en": "Stop", "he": "עצור", "ru": "Стоп" }
+        { "id": "stop", "en": "Stop", "he": "עצור", "ru": "Стоп" },
+        {"id": "good", "en": "Good", "he": "טוב", "ru": "Хорошо"},
+        {"id": "bad", "en": "Bad", "he": "רע", "ru": "Плохо"},
+        {"id": "ok", "en": "OK", "he": "בסדר", "ru": "ОК"},
+        {"id": "maybe", "en": "Maybe", "he": "אולי", "ru": "Может быть"},
+        {"id": "excuse_me", "en": "Excuse me", "he": "סליחה", "ru": "Извините"},
+        {"id": "sorry", "en": "Sorry", "he": "מצטער", "ru": "Извините"},
+        {"id": "good_morning", "en": "Good morning", "he": "בוקר טוב", "ru": "Доброе утро"},
+        {"id": "good_night", "en": "Good night", "he": "לילה טוב", "ru": "Спокойной ночи"}
+      ]
+    },
+    {
+      "id":"emergency",
+      "label": { "en": "Emergency", "he": "חירום", "ru": "Чрезвычайная ситуация" },
+      "color": "#3F2328",
+      "items": [
+        { "id": "fire", "en": "Fire", "he": "אש", "ru": "Пожар" },
+        { "id": "police", "en": "Police", "he": "משטרה", "ru": "Полиция" },
+        { "id": "ambulance", "en": "Ambulance", "he": "אמבולנס", "ru": "Скорая помощь" },
+        { "id": "danger", "en": "Danger", "he": "סכנה", "ru": "Опасность" },
+        { "id": "accident", "en": "Accident", "he": "תאונה", "ru": "Авария" },
+        { "id": "injury", "en": "Injury", "he": "פציעה", "ru": "Травма" },
+        { "id": "emergency", "en": "Emergency", "he": "חירום", "ru": "Чрезвычайная ситуация" },
+        { "id": "help", "en": "Help", "he": "עזרה", "ru": "Помощь" }
+     ] 
+    },
+    {"id": "pronouns",
+      "label": { "en": "Pronouns", "he": "כינויי גוף", "ru": "Местоимения" },
+      "color": "#3F2328",
+      "items": [
+        { "id": "i", "en": "I", "he": "אני", "ru": "Я" },
+        { "id": "you", "en": "You", "he": "אתה/את", "ru": "Ты" },
+        { "id": "he", "en": "He", "he": "הוא", "ru": "Он" },
+        { "id": "she", "en": "She", "he": "היא", "ru": "Она" },
+        { "id": "we", "en": "We", "he": "אנחנו", "ru": "Мы" },
+        { "id": "they", "en": "They", "he": "הם/הן", "ru": "Они" },
+        {"id": "it", "en": "It", "he": "זה", "ru": "Это"},
+        {"id":"that", "en": "That", "he": "זה", "ru": "То"}
       ]
     },
     {
@@ -20,8 +59,8 @@
       "label": { "en": "Food & Drink", "he": "אוכל ושתייה", "ru": "Еда и вода" },
       "color": "#1B3244",
       "items": [
-        { "id": "water", "en": "Water", "he": "מים", "ru": "Воду" },
-        { "id": "food", "en": "Food", "he": "אוכל", "ru": "Еду" },
+        { "id": "water", "en": "Water", "he": "מים", "ru": "Вода" },
+        { "id": "food", "en": "Food", "he": "אוכל", "ru": "Еда" },
         { "id": "tea", "en": "Tea", "he": "תה", "ru": "Чай" },
         { "id": "coffee", "en": "Coffee", "he": "קפה", "ru": "Кофе" },
         { "id": "hungry", "en": "Hungry", "he": "רעב", "ru": "Голоден" },
@@ -31,18 +70,32 @@
       ]
     },
     {
+      "id":"family",
+      "label": { "en": "Family", "he": "משפחה", "ru": "Семья" },
+      "color": "#3F2328",
+      "items": [
+        { "id": "mother", "en": "Mother", "he": "אמא", "ru": "Мама" },
+        { "id": "father", "en": "Father", "he": "אבא", "ru": "Папа" },
+        { "id": "sister", "en": "Sister", "he": "אחות", "ru": "Сестра" },
+        { "id": "brother", "en": "Brother", "he": "אח", "ru": "Брат" },
+        { "id": "grandmother", "en": "Grandmother", "he": "?סבתא", "ru": "Бабушка" },
+        { "id": "grandfather", "en": "?Grandfather", "he": "?סבא", 	"ru": "?Дедушка" }
+      ]
+
+    },
+    {
       "id": "feelings",
       "label": { "en": "Feelings", "he": "תחושות", "ru": "Самочувствие" },
       "color": "#3F2328",
       "items": [
         { "id": "pain", "en": "It hurts", "he": "כואב לי", "ru": "Больно" },
         { "id": "tired", "en": "Tired", "he": "עייף", "ru": "Устал" },
-        { "id": "cold", "en": "Cold", "he": "קר לי", "ru": "Холодно" },
-        { "id": "hot", "en": "Hot", "he": "חם לי", "ru": "Жарко" },
-        { "id": "good", "en": "I feel good", "he": "מרגיש טוב", "ru": "Хорошо" },
-        { "id": "dizzy", "en": "Dizzy", "he": "סחרחורת", "ru": "Кружится голова" },
         { "id": "anxious", "en": "Uncomfortable", "he": "לא נוח לי", "ru": "Неудобно" },
-        { "id": "sleep", "en": "Want to sleep", "he": "רוצה לישון", "ru": "Хочу спать" }
+        { "id": "sleep", "en": "Want to sleep", "he": "רוצה לישון", "ru": "Хочу спать" },
+        { "id": "happy", "en": "Happy", "he": "שמח", "ru": "Счастлив" },
+        { "id": "sad", "en": "Sad", "he": "עצוב", "ru": "Грустно" },
+        { "id": "angry", "en": "Angry", "he": "כועס", "ru": "Злой" },
+        { "id": "scared", "en": "Scared", "he": "מפוחד", "ru": "Испуган"}
       ]
     },
     {
@@ -56,8 +109,9 @@
         { "id": "turn_off", "en": "Turn off", "he": "לכבות", "ru": "Выключить" },
         { "id": "call", "en": "Call someone", "he": "להתקשר", "ru": "Позвонить" },
         { "id": "read", "en": "Read", "he": "לקרוא", "ru": "Читать" },
-        { "id": "watch", "en": "Watch TV", "he": "לראות טלוויזיה", "ru": "Смотреть ТВ" },
-        { "id": "wait", "en": "Wait", "he": "חכה", "ru": "Подожди" }
+        { "id": "watch", "en": "Watch TV", "he": "לראות טלוויזיה", "ru": "Смотреть телевизор" },
+        { "id": "wait", "en": "Wait", "he": "חכה", "ru": "Подожди" },
+        { "id": "listen to music", "en": "Listen to music", "he": "להאזין למוזיקה", "ru": "Слушать музыку" }
       ]
     },
     {
@@ -104,7 +158,9 @@
         { "id": "black", "en": "Black", "he": "שחור", "ru": "Черный" },
         { "id": "white", "en": "White", "he": "לבן", "ru": "Белый" },
         { "id": "orange", "en": "Orange", "he": "כתום", "ru": "Оранжевый" },
-        { "id": "purple", "en": "Purple", "he": "סגול", "ru": "Фиолетовый" }
+        { "id": "purple", "en": "Purple", "he": "סגול", "ru": "Фиолетовый" },
+        { "id": "brown", "en": "Brown", "he": "חום", "ru": "Коричневый"},
+        { "id": "pink", "en": "Pink", "he": "ורוד", "ru": "Розовый"}
       ]
     },
     {
@@ -136,34 +192,36 @@
         { "id": "there", "en": "There", "he": "שם", "ru": "Там" }
       ]
     },
-    {
-      "id":"emergency",
-      "label": { "en": "Emergency", "he": "חירום", "ru": "Чрезвычайная ситуация" },
+    {  
+      "id":"jobs",
+      "label": { "en": "Jobs", "he": "עבודות", "ru": "Работа" },
       "color": "#3F2328",
       "items": [
-        { "id": "fire", "en": "Fire", "he": "אש", "ru": "Пожар" },
-        { "id": "police", "en": "Police", "he": "משטרה", "ru": "Полиция" },
-        { "id": "ambulance", "en": "Ambulance", "he": "אמבולנס", "ru": "Скорая помощь" },
-        { "id": "danger", "en": "Danger", "he": "סכנה", "ru": "Опасность" },
-        { "id": "accident", "en": "Accident", "he": "תאונה", "ru": "Авария" },
-        { "id": "injury", "en": "Injury", "he": "פציעה", "ru": "Травма" },
-        { "id": "emergency", "en": "Emergency", "he": "חירום", "ru": "Чрезвычайная ситуация" },
-        { "id": "help", "en": "Help", "he": "עזרה", "ru": "Помощь" }
-     ] 
-    },
-    {"id": "pronouns",
-      "label": { "en": "Pronouns", "he": "כינויי גוף", "ru": "Местоимения" },
-      "color": "#3F2328",
-      "items": [
-        { "id": "i", "en": "I", "he": "אני", "ru": "Я" },
-        { "id": "you", "en": "You", "he": "אתה/את", "ru": "Ты" },
-        { "id": "he", "en": "He", "he": "הוא", "ru": "Он" },
-        { "id": "she", "en": "She", "he": "היא", "ru": "Она" },
-        { "id": "we", "en": "We", "he": "אנחנו", "ru": "Мы" },
-        { "id": "they", "en": "They", "he": "הם/הן", "ru": "Они" },
-        {"id": "it", "en": "It", "he": "זה", "ru": "Это"},
-        {"id":"that", "en": "That", "he": "זה", "ru": "То"}
+        { "id": "doctor", "en": "Doctor", "he": "רופא", "ru": "Доктор" },
+        { "id": "nurse", "en": "Nurse", "he": "אחות", "ru": "Медсестра" },
+        { "id": "teacher", "en": "Teacher", "he": "מורה", "ru": "Учитель" },
+        { "id": "student", "en": "Student", "he": "תלמיד", "ru": "Студент" },
+        { "id": "engineer", "en": "Engineer", "he": "מהנדס", "ru": "Инженер" },
+        { "id": "driver", "en": "Driver", "he": "נהג", "ru": "Водитель" },
+        { "id": "chef", "en": "Chef", "he": "שף", "ru": "повар" },
+        { "id": "police_officer", "en": "Police Officer", "he": "שוטר", "ru": "Полицейский" },
+        { "id": "firefighter", "en": "Firefighter", "he": "כבאי", "ru": "Пожарный" },
+        { "id": "artist", "en": "Artist", "he": "אומן", "ru": "Художник"}
       ]
+    },
+    {
+      "id":"names",
+      "label": { "en": "Names", "he": "שמות", "ru": "Имена" },
+      "color": "#3F2328",
+      "items": [
+        { "id": "Peter", "en": "Peter", "he": "פיטר", "ru": "Питер" },
+        { "id": "Andrew", "en": "Andrew", "he": "אנדרו", "ru": "Андрей" },
+        { "id": "Michael", "en": "Michael", "he": "מיכאל", "ru": "Михаил" },
+        {"id": "Katherine", "en": "Katherine", "he": "קתרין", "ru": "Екатерина"},
+        {"id": "Olga", "en": "Olga", "he": "אולגה", "ru": "Ольга"},
+        {"id": "Uliana", "en": "Uliana", "he": "וליאנה", "ru": "Ульяна"},
+        {"id":"Daniel", "en": "Daniel", "he": "דניאל", "ru": "Даниэль"}
+       ]
     }
   ]
 }
