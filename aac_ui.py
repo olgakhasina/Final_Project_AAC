@@ -1,6 +1,7 @@
 import ctypes
 import io
 import json
+import math
 import os
 import queue
 import sys
@@ -35,6 +36,9 @@ LANGUAGES = {
         "speak": "SPEAK",
         "clear": "CLEAR",
         "backspace": "BACK",
+        "more_cats": "MORE",
+        "prev_page": "← PREV",
+        "next_page": "NEXT →",
         "placeholder": "Hover over tiles to build a phrase...",
     },
     "he": {
@@ -44,7 +48,10 @@ LANGUAGES = {
         "speak": "דבר",
         "clear": "נקה",
         "backspace": "מחק",
-        "placeholder": "הביטו על הלחצנים לבניית משפט...",
+        "more_cats": "עוד",
+        "prev_page": "הקודם →",
+        "next_page": "← הבא",
+        "placeholder": "העבירו את הסמן על הלחצנים לבניית משפט...",
     },
     "ru": {
         "button_label": "Русский",
@@ -53,6 +60,9 @@ LANGUAGES = {
         "speak": "СКАЗАТЬ",
         "clear": "ОЧИСТИТЬ",
         "backspace": "НАЗАД",
+        "more_cats": "ЕЩЁ",
+        "prev_page": "← НАЗАД",
+        "next_page": "ДАЛЕЕ →",
         "placeholder": "Наведите курсор на кнопки для фразы...",
     },
 }
@@ -106,7 +116,7 @@ class DwellTile:
 
     def __init__(self, tile_id: str, action_type: str, payload: dict, bg: str):
         self.tile_id = tile_id
-        self.action_type = action_type  # "lang_set" | "word" | "speak" | "clear" | "back" | "cat"
+        self.action_type = action_type  # "lang_set" | "word" | "speak" | "clear" | "back" | "cat" | "cat_more" | "prev_page" | "next_page" | "noop"
         self.payload = payload
         self.bg = bg
         self.rect = (0, 0, 0, 0)
@@ -135,6 +145,8 @@ class TrilingualAACApp:
 
         self.categories = self._load_vocab(VOCAB_PATH)
         self.active_cat_idx = 0
+        self.cat_page_idx = 0
+        self.word_page_idx = 0
         self.lang = DEFAULT_LANG
         self.sentence_tokens: list[dict] = []
         self.speech = SpeechEngine()
@@ -162,77 +174,114 @@ class TrilingualAACApp:
         with open(path, "r", encoding="utf-8") as f:
             return json.load(f)["categories"]
 
+    def _total_cat_pages(self) -> int:
+        if len(self.categories) <= 4:
+            return 1
+        return max(1, math.ceil(len(self.categories) / 3))
+
+    def _total_word_pages(self) -> int:
+        items = self.categories[self.active_cat_idx]["items"]
+        if len(items) <= 8:
+            return 1
+        return max(1, math.ceil(len(items) / 6))
+
     def _rebuild_tiles(self):
-            # 1. Top 3 language buttons
-            self.lang_tiles = [
-                DwellTile(
-                    f"lang_{code}",
-                    "lang_set",
-                    {"lang": code},
-                    "#4338CA" if code == self.lang else "#1E293B",
-                )
-                for code in LANG_ORDER
-            ]
-    
-            # 2. 4 Action buttons: Speak / Back / Clear / Calibrate
-            self.action_tiles = [
-                DwellTile("ctrl_speak", "speak", {}, "#0F766E"),
-                DwellTile("ctrl_back", "back", {}, "#334155"),
-                DwellTile("ctrl_clear", "clear", {}, "#991B1B"),
-                DwellTile("ctrl_cal", "calibrate", {}, "#7C2D12"),
-            ]
-    
-            # 3. Category tabs (row 0 of grid) + paginated vocabulary words (rows 1..2 of grid)
-            grid = []
-            for idx, cat in enumerate(self.categories[:4]):
+        # 1. Top 3 language buttons
+        self.lang_tiles = [
+            DwellTile(
+                f"lang_{code}",
+                "lang_set",
+                {"lang": code},
+                "#4338CA" if code == self.lang else "#1E293B",
+            )
+            for code in LANG_ORDER
+        ]
+
+        # 2. 3 Action buttons: Speak / Back / Clear
+        self.action_tiles = [
+            DwellTile("ctrl_speak", "speak", {}, "#0F766E"),
+            DwellTile("ctrl_back", "back", {}, "#334155"),
+            DwellTile("ctrl_clear", "clear", {}, "#991B1B"),
+        ]
+
+        # 3. Row 0: Category tabs (all 4 if <=4 categories, else 3 tabs + MORE button)
+        grid = []
+        if len(self.categories) <= 4:
+            for idx, cat in enumerate(self.categories):
                 is_active = idx == self.active_cat_idx
                 bg = "#0284C7" if is_active else "#1E293B"
                 grid.append(DwellTile(f"cat_{cat['id']}", "cat", {"idx": idx, "cat": cat}, bg))
-    
-            active_cat = self.categories[self.active_cat_idx]
-            cat_color = active_cat.get("color", "#1E293B")
-            items = active_cat["items"]
-    
-            if len(items) <= 8:
-                for item in items:
-                    grid.append(DwellTile(item["id"], "word", item, cat_color))
-            else:
-                # 6 large word tiles + Prev & Next navigation tiles in the bottom corners
-                total_pages = self._total_pages()
-                self.page_idx %= total_pages
-                start = self.page_idx * 6
-                page_items = items[start : start + 6]
-    
-                for item in page_items:
-                    grid.append(DwellTile(item["id"], "word", item, cat_color))
-    
-                # Pad empty slots if final page has fewer than 6 words so Prev/Next stay at bottom corners
-                for empty_i in range(6 - len(page_items)):
-                    grid.append(DwellTile(f"empty_{empty_i}", "noop", {}, "#0F172A"))
-    
+            for empty_i in range(4 - len(self.categories)):
+                grid.append(DwellTile(f"cat_empty_{empty_i}", "noop", {}, "#0F172A"))
+        else:
+            total_cat_pages = self._total_cat_pages()
+            self.cat_page_idx %= total_cat_pages
+            start = self.cat_page_idx * 3
+            visible_cats = self.categories[start : start + 3]
+
+            for offset, cat in enumerate(visible_cats):
+                real_idx = start + offset
+                is_active = real_idx == self.active_cat_idx
+                bg = "#0284C7" if is_active else "#1E293B"
                 grid.append(
-                    DwellTile(
-                        "nav_prev",
-                        "prev_page",
-                        {"page": self.page_idx + 1, "total": total_pages},
-                        "#334155",
-                    )
+                    DwellTile(f"cat_{cat['id']}", "cat", {"idx": real_idx, "cat": cat}, bg)
                 )
-                grid.append(
-                    DwellTile(
-                        "nav_next",
-                        "next_page",
-                        {"page": self.page_idx + 1, "total": total_pages},
-                        "#334155",
-                    )
+
+            for empty_i in range(3 - len(visible_cats)):
+                grid.append(DwellTile(f"cat_empty_{empty_i}", "noop", {}, "#0F172A"))
+
+            grid.append(
+                DwellTile(
+                    "cat_more",
+                    "cat_more",
+                    {"page": self.cat_page_idx + 1, "total": total_cat_pages},
+                    "#334155",
                 )
-    
-            self.grid_tiles = grid
-    
+            )
+
+        # 4. Rows 1..2: Vocabulary words (all 8 if <=8 words, else 6 words + PREV/NEXT)
+        active_cat = self.categories[self.active_cat_idx]
+        cat_color = active_cat.get("color", "#1E293B")
+        items = active_cat["items"]
+
+        if len(items) <= 8:
+            for item in items:
+                grid.append(DwellTile(item["id"], "word", item, cat_color))
+        else:
+            total_word_pages = self._total_word_pages()
+            self.word_page_idx %= total_word_pages
+            start = self.word_page_idx * 6
+            page_items = items[start : start + 6]
+
+            for item in page_items:
+                grid.append(DwellTile(item["id"], "word", item, cat_color))
+
+            for empty_i in range(6 - len(page_items)):
+                grid.append(DwellTile(f"word_empty_{empty_i}", "noop", {}, "#0F172A"))
+
+            grid.append(
+                DwellTile(
+                    "nav_prev",
+                    "prev_page",
+                    {"page": self.word_page_idx + 1, "total": total_word_pages},
+                    "#334155",
+                )
+            )
+            grid.append(
+                DwellTile(
+                    "nav_next",
+                    "next_page",
+                    {"page": self.word_page_idx + 1, "total": total_word_pages},
+                    "#334155",
+                )
+            )
+
+        self.grid_tiles = grid
+
     @property
     def all_tiles(self) -> list[DwellTile]:
         return self.lang_tiles + self.action_tiles + self.grid_tiles
-    
+
     def _layout_tiles(self):
         w = max(self.canvas.winfo_width(), 800)
         h = max(self.canvas.winfo_height(), 600)
@@ -289,18 +338,33 @@ class TrilingualAACApp:
             return tile.payload[self.lang]
         if tile.action_type == "cat":
             return tile.payload["cat"]["label"][self.lang]
+        if tile.action_type == "cat_more":
+            return f"{meta['more_cats']} ↻\n({tile.payload['page']}/{tile.payload['total']})"
         if tile.action_type == "speak":
             return meta["speak"]
         if tile.action_type == "clear":
             return meta["clear"]
         if tile.action_type == "back":
             return meta["backspace"]
+        if tile.action_type == "prev_page":
+            return f"{meta['prev_page']}\n({tile.payload['page']}/{tile.payload['total']})"
+        if tile.action_type == "next_page":
+            return f"{meta['next_page']}\n({tile.payload['page']}/{tile.payload['total']})"
         return ""
 
     def _sentence_text(self) -> str:
         return " ".join(tok[self.lang] for tok in self.sentence_tokens)
 
+    def _lock_rebuilt_tile(self, tile_id: str, now: float):
+        for t in self.grid_tiles:
+            if t.tile_id == tile_id:
+                t.locked_until_exit = True
+                t.flash_until = now + 0.25
+
     def _trigger_tile(self, tile: DwellTile, now: float):
+        if tile.action_type == "noop":
+            return
+
         tile.flash_until = now + 0.25
         tile.locked_until_exit = True
         tile.dwell_elapsed = 0.0
@@ -328,12 +392,27 @@ class TrilingualAACApp:
             new_idx = tile.payload["idx"]
             if new_idx != self.active_cat_idx:
                 self.active_cat_idx = new_idx
+                self.word_page_idx = 0
                 self._rebuild_tiles()
                 self._layout_tiles()
-                for t in self.grid_tiles:
-                    if t.tile_id == tile.tile_id:
-                        t.locked_until_exit = True
-                        t.flash_until = now + 0.25
+                self._lock_rebuilt_tile(tile.tile_id, now)
+        elif tile.action_type == "cat_more":
+            self.cat_page_idx = (self.cat_page_idx + 1) % self._total_cat_pages()
+            self.active_cat_idx = self.cat_page_idx * 3
+            self.word_page_idx = 0
+            self._rebuild_tiles()
+            self._layout_tiles()
+            self._lock_rebuilt_tile("cat_more", now)
+        elif tile.action_type == "prev_page":
+            self.word_page_idx = (self.word_page_idx - 1) % self._total_word_pages()
+            self._rebuild_tiles()
+            self._layout_tiles()
+            self._lock_rebuilt_tile("nav_prev", now)
+        elif tile.action_type == "next_page":
+            self.word_page_idx = (self.word_page_idx + 1) % self._total_word_pages()
+            self._rebuild_tiles()
+            self._layout_tiles()
+            self._lock_rebuilt_tile("nav_next", now)
 
     def _update_loop(self):
         now = time.monotonic()
@@ -343,6 +422,8 @@ class TrilingualAACApp:
         px, py = self.get_pointer_xy()
 
         for tile in self.all_tiles:
+            if tile.action_type == "noop":
+                continue
             if tile.contains(px, py):
                 tile.outside_elapsed = 0.0
                 if not tile.locked_until_exit:
@@ -385,6 +466,8 @@ class TrilingualAACApp:
 
         # 2. All tiles
         for tile in self.all_tiles:
+            if tile.action_type == "noop":
+                continue
             x1, y1, x2, y2 = tile.rect
             cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
 
@@ -405,7 +488,8 @@ class TrilingualAACApp:
                 cy,
                 text=self._tile_label(tile),
                 fill="#F8FAFC",
-                font=("Arial", 22, "bold"),
+                justify="center",
+                font=("Arial", 21, "bold"),
             )
 
             if tile.progress > 0 and not tile.locked_until_exit:
